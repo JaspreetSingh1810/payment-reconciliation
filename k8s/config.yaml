@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payments-config
+data:
+  SPRING_PROFILES_ACTIVE: "demo,k8s"           # demo seed + JSON logs
+  KAFKA_BOOTSTRAP: "kafka:9092"
+---
+# Dev-only secrets. In a real cluster these come from a secret manager (Vault, AWS Secrets Manager),
+# never from a file in git. ADYEN_HMAC_KEY is the made-up dev key from application.yml.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: adyen-hmac
+type: Opaque
+stringData:
+  ADYEN_HMAC_KEY: 7741F5CB712DC3C81A2AF4D7348D011FCECDC0440C4ABEB4444AD1360284B038
+---
+# Dev-only credentials. In a real cluster these come from a secret manager (Vault, AWS Secrets Manager),
+# never from a file in git.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: payments-db
+type: Opaque
+stringData:
+  DB_USER: app
+  DB_PASSWORD: app

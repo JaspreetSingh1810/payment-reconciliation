@@ -1,0 +1,4 @@
+spring:
+  flyway:
+    locations: classpath:db/migration, classpath:db/demo
+    clean-disabled: false            # allowed only in the demo profile: see DemoDataConfig

@@ -1,0 +1,51 @@
+{
+  "uid": "portfolio-services",
+  "title": "Services overview",
+  "schemaVersion": 39,
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "HTTP requests per second",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "legendFormat": "{{application}} {{uri}} {{status}}",
+        "expr": "sum by (application, uri, status) (rate(http_server_requests_seconds_count[1m]))" } ]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "HTTP p95 latency (s)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "legendFormat": "{{application}} {{uri}}",
+        "expr": "histogram_quantile(0.95, sum by (application, uri, le) (rate(http_server_requests_seconds_bucket[5m])))" } ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Kafka messages consumed per second",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "legendFormat": "{{application}} {{spring_kafka_listener_id}}",
+        "expr": "sum by (application, spring_kafka_listener_id) (rate(spring_kafka_listener_seconds_count[1m]))" } ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "JVM heap used (MB)",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "legendFormat": "{{application}}",
+        "expr": "sum by (application) (jvm_memory_used_bytes{area=\"heap\"}) / 1024 / 1024" } ]
+    },
+    {
+      "id": 5, "type": "stat", "title": "Business events (last 24h)",
+      "gridPos": { "x": 0, "y": 16, "w": 24, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "legendFormat": "{{__name__}} {{outcome}}{{decision}}{{rule}}{{kind}}",
+        "expr": "sum by (__name__, outcome, decision, rule, kind) (increase({__name__=~\"(recovery|recon|webhook|triage)_.*_total\"}[24h]))" } ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Agent run duration (s), projects 1 and 4",
+      "gridPos": { "x": 0, "y": 22, "w": 24, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "legendFormat": "{{agent}} {{status}}",
+        "expr": "sum by (agent, status) (rate(agent_run_seconds_sum[15m])) / sum by (agent, status) (rate(agent_run_seconds_count[15m]))" } ]
+    }
+  ]
+}

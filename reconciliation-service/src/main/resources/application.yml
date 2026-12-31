@@ -1,0 +1,48 @@
+server:
+  port: 8092
+
+spring:
+  application:
+    name: reconciliation-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:demo}     # demo = reload the seeded ledger and settlement batch on every start
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5442/payments}
+    username: ${DB_USER:app}
+    password: ${DB_PASSWORD:app}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: reconciliation-service
+      auto-offset-reset: earliest
+    template:
+      observation-enabled: true
+    listener:
+      observation-enabled: true
+
+recon:
+  daily-cron: "0 0 6 * * *"         # 06:00 every day, India time
+  duplicate-window: 5m               # two captures closer than this count as a duplicate
+  max-settlement-delay-days: 3       # a later settlement within this many days is a timing difference
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0

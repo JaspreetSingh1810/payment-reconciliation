@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # Unit tests, then integration tests with Testcontainers (Docker is available on GitHub runners).
+      # Tests tagged "live" need Ollama and are skipped here.
+      - name: Build and test
+        run: chmod +x mvnw && ./mvnw -B verify   # Windows git does not keep the executable bit
+
+      - name: Docker image (webhook-service)
+        run: docker build -t webhook-service:${{ github.sha }} webhook-service
+      - name: Docker image (reconciliation-service)
+        run: docker build -t reconciliation-service:${{ github.sha }} reconciliation-service

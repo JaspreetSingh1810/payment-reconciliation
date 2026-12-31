@@ -1,0 +1,14 @@
+# One JSON object per log line, with traceId and spanId, ready for Splunk, Loki or ELK.
+logging:
+  structured:
+    format:
+      console: ecs
+
+# Readiness includes the database, so Kubernetes sends no traffic to a pod that can't reach it.
+# Liveness doesn't: a database outage shouldn't make Kubernetes restart every pod.
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState, db

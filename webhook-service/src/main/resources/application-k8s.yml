@@ -1,0 +1,5 @@
+# One JSON object per log line, with traceId and spanId, ready for Splunk, Loki or ELK.
+logging:
+  structured:
+    format:
+      console: ecs

@@ -1,0 +1,33 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: webhook-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all                  # an event is accepted only once the broker has it safely
+    template:
+      observation-enabled: true
+
+# The HMAC key from the Adyen Customer Area (hex). This default is a made-up dev key: set ADYEN_HMAC_KEY
+# for a real Adyen test account.
+adyen:
+  hmac-key: ${ADYEN_HMAC_KEY:7741F5CB712DC3C81A2AF4D7348D011FCECDC0440C4ABEB4444AD1360284B038}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
